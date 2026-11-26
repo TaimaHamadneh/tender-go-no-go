@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}{{ r.decision }} – {{ title }}{% endblock %}
+{% block content %}
+{% set cls = {'GO': 'go', 'GO WITH CONDITIONS': 'cond', 'NO-GO': 'nogo'}[r.decision] %}
+<section class="card decision {{ cls }}">
+  <div class="badge">{{ r.icon }} {{ r.decision }}</div>
+  <div class="score"><b>{{ r.fit_score }}%</b><span>fit score</span></div>
+  <h1 dir="auto">{{ title }}</h1>
+  <p dir="auto">{{ r.reason }}</p>
+  <div class="counts">
+    <span>✅ {{ r.counts.met }} met</span><span>🟠 {{ r.counts.partial }} partial</span>
+    <span>❌ {{ r.counts.not_met }} not met</span><span>❔ {{ r.counts.unknown }} unknown</span>
+    <span>of {{ r.total }}</span>
+  </div>
+  {% if ai.fit_summary %}<p class="muted" dir="auto">📝 {{ ai.fit_summary }}</p>{% endif %}
+</section>
+
+<div class="grid">
+  <section class="card">
+    <h2>Key facts</h2>
+    <dl>
+      <dt>Issuer</dt><dd dir="auto">{{ ai.tender_info.issuer if ai.tender_info else '—' }}</dd>
+      <dt>Reference</dt><dd dir="auto">{{ ai.tender_info.reference if ai.tender_info else '—' }}</dd>
+      <dt>Deadline</dt><dd>{{ r.deadline or 'Not found' }}{% if r.days_left is not none %} · <b>{{ r.days_left }} days left</b> ({{ r.urgency }}){% endif %}</dd>
+      <dt>Clarifications by</dt><dd>{{ ai.key_dates.clarification_deadline if ai.key_dates else '—' }}</dd>
+      <dt>Bid bond</dt><dd dir="auto">{{ ai.bid_bond or '—' }}</dd>
+      <dt>Evaluation</dt><dd dir="auto">{{ ai.evaluation.method if ai.evaluation else '—' }}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>Next actions</h2>
+    {% if r.actions %}<ol dir="auto">{% for a in r.actions %}<li>{{ a }}</li>{% endfor %}</ol>
+    {% else %}<p class="muted">Nothing to close. 🎉</p>{% endif %}
+    {% if r.hard_fails %}
+      <h3>Deal breakers</h3>
+      <ul class="plain" dir="auto">{% for x in r.hard_fails %}<li>❌ {{ x.item }}{% if x.gap %} – <span class="muted">{{ x.gap }}</span>{% endif %}</li>{% endfor %}</ul>
+    {% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Requirements checklist</h2>
+  <div class="table">
+  <table>
+    <thead><tr><th>Category</th><th>Requirement</th><th>Mandatory</th><th>Page</th><th>Coretech</th><th>Evidence / gap</th></tr></thead>
+    <tbody>
+    {% for c in r.checklist %}
+      <tr class="st-{{ c.status }}">
+        <td>{{ c.category }}</td>
+        <td dir="auto">{{ c.item }}{% if c.quote %}<div class="quote" dir="auto">“{{ c.quote }}”</div>{% endif %}</td>
+        <td>{{ 'Yes' if c.mandatory else 'No' }}</td>
+        <td>{{ c.page }}</td>
+        <td class="nowrap">{{ c.status_label }}</td>
+        <td dir="auto">{{ c.evidence }}{% if c.gap %}<div class="gap">Gap: {{ c.gap }}</div>{% endif %}{% if c.action %}<div class="act">→ {{ c.action }}</div>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+{% if ai.disqualification_risks %}
+<section class="card">
+  <h2>⚠️ Disqualification risks</h2>
+  <ul class="plain" dir="auto">{% for x in ai.disqualification_risks %}<li><b>{{ x.risk }}</b>{% if x.page %} <span class="muted">(p. {{ x.page }})</span>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% set qs = (ai.clarification_questions or [])|select|list %}
+{% if qs %}
+<section class="card">
+  <h2>❓ Questions to ask the buyer</h2>
+  <ol dir="auto">{% for q in qs %}<li>{{ q }}</li>{% endfor %}</ol>
+</section>
+{% endif %}
+
+<p class="muted small center">
+  Saved as <b>{{ tender_id }}</b> in <a href="/results.xlsx">tender_results.xlsx</a> · Model: {{ model }}
+  {% if telegram %}· Sent to Telegram ✅{% endif %} · <a href="/">Check another tender</a>
+</p>
+{% endblock %}

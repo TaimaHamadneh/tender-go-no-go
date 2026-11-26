@@ -1,0 +1,16 @@
+{
+  "tender_info": {"title": "Citizen Services Web Portal and Mobile App", "reference": "SM-ICT-2026-14", "issuer": "Sample Municipality", "country": "Palestine", "currency": "USD", "submission_method": "Sealed envelope"},
+  "key_dates": {"submission_deadline": "2026-12-15 12:00", "clarification_deadline": "2026-12-05", "site_visit": "Not found", "bid_validity_days": "90"},
+  "bid_bond": "2% of bid value, valid 90 days",
+  "evaluation": {"method": "Technical 70% / Financial 30%", "technical_weight": "70", "financial_weight": "30", "min_technical_score": "70"},
+  "checklist": [
+    {"category": "Eligibility", "item": "Company registered in Palestine", "mandatory": true, "page": "1", "quote": "registered in Palestine", "status": "met", "evidence": "Reg. no. 562791962", "gap": "", "action": ""},
+    {"category": "Eligibility", "item": "2 similar web & mobile projects in last 5 years with letters", "mandatory": true, "page": "1", "quote": "at least two (2) similar", "status": "partial", "evidence": "GoPal, Njoy", "gap": "Letters for these projects", "action": "Get 2 completion letters"},
+    {"category": "Financial", "item": "Bid bond 2%", "mandatory": true, "page": "1", "quote": "bid bond of 2%", "status": "unknown", "evidence": "", "gap": "Bank guarantee not confirmed", "action": "Confirm bank guarantee with finance"},
+    {"category": "Technical", "item": "Payment gateway integration experience", "mandatory": false, "page": "1", "quote": "payment gateways", "status": "met", "evidence": "Stripe, PayPal, Tap", "gap": "", "action": ""},
+    {"category": "Technical", "item": "QA engineer with security testing", "mandatory": "true", "page": "1", "quote": "QA engineer", "status": "Met", "evidence": "QA engineer, OWASP ZAP", "gap": "", "action": ""}
+  ],
+  "disqualification_risks": [{"risk": "Missing tax clearance", "page": "1", "quote": "Bids without it will be rejected"}],
+  "clarification_questions": ["Is a consortium with a partner allowed?", ""],
+  "fit_summary": "Strong technical fit. Financial documents need confirmation."
+}

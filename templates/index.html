@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Should we bid on this tender?</h1>
+  <p class="muted">Upload the tender PDF. The AI reads every requirement, checks it against Coretech's profile,
+    projects, certificates and team, and gives a Go / No-Go decision.</p>
+
+  {% if error %}<div class="alert">⚠️ {{ error }}</div>{% endif %}
+
+  <form action="/analyze" method="post" enctype="multipart/form-data" id="f">
+    <label>Tender PDF <span class="req">*</span>
+      <input type="file" name="tender_pdf" accept=".pdf" required>
+      <small>Max {{ max_mb|int }} MB. If it is bigger, upload only the main sections.</small>
+    </label>
+    <label>Tender name
+      <input type="text" name="tender_name" placeholder="e.g. Citizen services portal" value="{{ form.tender_name if form else '' }}">
+    </label>
+    <label>Report language
+      <select name="language">
+        <option {% if form and form.language == 'English' %}selected{% endif %}>English</option>
+        <option {% if form and form.language == 'Arabic' %}selected{% endif %}>Arabic</option>
+      </select>
+    </label>
+    <label>Notes for the AI (optional)
+      <textarea name="notes" rows="3" placeholder="e.g. Consortium with DLI is allowed in this tender">{{ form.notes if form else '' }}</textarea>
+    </label>
+    <button type="submit" id="btn">Check this tender</button>
+    <p class="muted small" id="wait" hidden>⏳ Reading the tender… this takes 1–2 minutes. Don't close the page.</p>
+  </form>
+</section>
+<script>
+  document.getElementById('f').addEventListener('submit', () => {
+    const b = document.getElementById('btn'); b.disabled = true; b.textContent = 'Analysing…';
+    document.getElementById('wait').hidden = false;
+  });
+</script>
+{% endblock %}
